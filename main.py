@@ -76,6 +76,24 @@ def write_entry() -> Path:
     return path
 
 
+def verify() -> int:
+    """Self-checks: rebuild the entry, validate it, and confirm determinism."""
+    entry = build_entry()
+    problems = validate(entry)
+    if build_entry() != entry:
+        problems.append("build_entry is not deterministic")
+    if len(entry.splitlines()) != 1:
+        problems.append("entry is not exactly one line")
+    if f"${FORECAST_USD:,}" not in entry:
+        problems.append("forecast price missing from entry")
+    if problems:
+        print("FAIL: " + "; ".join(problems))
+        return 1
+    print(f"entry ({len(entry)} chars): {entry}")
+    print("PASS")
+    return 0
+
+
 def main(argv: list[str]) -> int:
     if "--verify" in argv:
         return verify()
